@@ -76,6 +76,13 @@ describe('parseFactorAnswer', () => {
     expect(parseFactorAnswer('   ')).toBeNull();
   });
 
+  it.each(['2.5', '3e1', '2abc', '+2', '-2', '9007199254740992', '9'.repeat(400)])(
+    'rejects malformed or unsafe factors (case %#)',
+    (token) => {
+      expect(parseFactorAnswer('5 × ' + token)).toBeNull();
+    },
+  );
+
   it('returns null when any token is not an integer >= 2', () => {
     expect(parseFactorAnswer('2*1*3')).toBeNull();
     expect(parseFactorAnswer('2*abc')).toBeNull();
@@ -186,6 +193,12 @@ describe('applyAnswer – factor mode', () => {
     const r = applyAnswer(base, '2*3*5', 1000, seqRng(FACTOR_RNG_VALUES));
     expect(r.outcome).toBe('correct');
     expect(r.state.streak).toBe(1);
+  });
+
+  it('does not credit a decimal with a correct integer prefix', () => {
+    const r = applyAnswer(base, '2.5*3*5', 1000, seqRng(FACTOR_RNG_VALUES));
+    expect(r.outcome).toBe('wrong');
+    expect(r.state.streak).toBe(0);
   });
 
   it('accepts factorization in any order', () => {

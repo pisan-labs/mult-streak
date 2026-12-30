@@ -79,9 +79,9 @@ export function parseFactorAnswer(raw: string): number[] | null {
     .trim()
     .split(/[*x×\s]+/)
     .filter((t) => t.length > 0);
-  if (tokens.length === 0) return null;
-  const nums = tokens.map((t) => parseInt(t, 10));
-  if (nums.some((n) => !Number.isFinite(n) || n < 2)) return null;
+  if (tokens.length === 0 || tokens.some((t) => !/^\d+$/.test(t))) return null;
+  const nums = tokens.map(Number);
+  if (nums.some((n) => !Number.isSafeInteger(n) || n < 2)) return null;
   return nums.sort((a, b) => a - b);
 }
 
